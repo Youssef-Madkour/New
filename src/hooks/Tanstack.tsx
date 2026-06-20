@@ -21,4 +21,9 @@ queryKey:['post'],
 
 if (isPending) return 'Loading...';
 if (error) return 'An error has occurred: ' + error.message;
+if (data) return (
+  <div>
+    {JSON.stringify(data)}
+  </div>
+)
 }
