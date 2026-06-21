@@ -50,17 +50,17 @@ const ProductDetails = () => {
 
   if (loading) {
     return (
-      <div style={{ background: '#0a0f1e', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ width: '40px', height: '40px', border: '3px solid #60a5fa', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+      <div className="bg-bg-dark min-h-screen flex items-center justify-center">
+        <div className="w-10 h-10 rounded-full animate-spin border-2 border-b4 border-t-transparent" />
       </div>
     );
   }
 
   if (data.error || !product) {
     return (
-      <div style={{ background: '#0a0f1e', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: "'DM Sans', sans-serif" }}>
-        <p style={{ color: '#f87171', fontSize: '18px', fontWeight: 600, marginBottom: '12px' }}>Product not found</p>
-        <Link to='/product' style={{ color: '#60a5fa', fontSize: '13px', textDecoration: 'none' }}>← Back to Shop</Link>
+      <div className="bg-bg-dark min-h-screen flex flex-col items-center justify-center font-dm">
+        <p className="text-r4 text-lg font-semibold mb-3">Product not found</p>
+        <Link to='/product' className="text-b4 text-sm no-underline">← Back to Shop</Link>
       </div>
     );
   }
@@ -68,77 +68,92 @@ const ProductDetails = () => {
   const accentColor = glow(product.category);
 
   return (
-    <div style={{ background: '#0a0f1e', minHeight: '100vh', fontFamily: "'DM Sans', sans-serif" }}>
-      <div style={{ maxWidth: '900px', margin: '0 auto', padding: '48px 24px' }}>
+    <div className="bg-bg-dark min-h-screen font-dm">
+      <div className="max-w-4xl mx-auto px-6 py-12">
 
-        <Link to='/product' style={{ color: '#60a5fa', fontSize: '13px', textDecoration: 'none', display: 'inline-block', marginBottom: '32px' }}>
+        <Link to='/product' className="text-b4 text-sm no-underline inline-block mb-8">
           ← Back to Shop
         </Link>
 
-        <div style={{ background: '#111827', borderRadius: '20px', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr', animation: 'fadeUp 0.4s ease both' }}
-          className='flex-col-mobile'>
+        <div className="bg-card rounded-2xl overflow-hidden grid grid-cols-2 flex-col-mobile [animation:fadeUp_0.4s_ease_both]">
 
           {/* Image */}
-          <div style={{ background: '#1e293b', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px', position: 'relative', minHeight: '320px' }}>
-            <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(circle at 50% 50%, ${accentColor}18 0%, transparent 70%)` }} />
+          <div className="bg-sl-dark flex items-center justify-center p-12 relative min-h-80">
+            <div
+              className="absolute inset-0"
+              style={{ background: `radial-gradient(circle at 50% 50%, ${accentColor}18 0%, transparent 70%)` }}
+            />
             <img
               src={product.image}
               alt={product.title}
-              style={{ maxHeight: '260px', maxWidth: '100%', objectFit: 'contain', position: 'relative', zIndex: 1 }}
+              className="max-h-64 max-w-full object-contain relative z-10"
             />
-            <span style={{
-              position: 'absolute', top: '16px', left: '16px',
-              background: `${accentColor}22`,
-              border: `1px solid ${accentColor}55`,
-              color: accentColor,
-              fontSize: '11px',
-              fontFamily: "'Outfit', sans-serif",
-              fontWeight: 600,
-              letterSpacing: '0.1em',
-              textTransform: 'capitalize',
-              padding: '4px 12px',
-              borderRadius: '999px',
-            }}>
+            <span
+              className="absolute top-4 left-4 text-xs font-semibold capitalize px-3 py-1 rounded-full font-outfit tracking-widest"
+              style={{
+                background: `${accentColor}22`,
+                border: `1px solid ${accentColor}55`,
+                color: accentColor,
+              }}
+            >
               {product.category}
             </span>
           </div>
 
           {/* Info */}
-          <div style={{ padding: '40px 36px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <div className="px-9 py-10 flex flex-col justify-between">
             <div>
-              <h1 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '22px', fontWeight: 800, color: '#f1f5f9', lineHeight: 1.3, letterSpacing: '-0.02em', marginBottom: '16px' }}>
+              <h1
+                className="text-wh1 text-2xl font-extrabold leading-tight mb-4 font-outfit tracking-tight"
+              >
                 {product.title}
               </h1>
-              <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: '32px', fontWeight: 800, color: '#34d399', letterSpacing: '-0.02em', marginBottom: '20px' }}>
+              <p className="text-gn4 text-3xl font-extrabold mb-5 font-outfit tracking-tight">
                 ${product.price}
               </p>
-              <p style={{ fontSize: '14px', color: '#64748b', lineHeight: 1.7 }}>
+              <p className="text-sm text-sl5 leading-relaxed">
                 {product.description}
               </p>
             </div>
 
-            <div style={{ marginTop: '32px' }}>
+            <div className="mt-8">
               {qty === 0 ? (
                 <button
                   onClick={() => addToCart(product.id)}
-                  style={{ width: '100%', background: accentColor, color: '#0a0f1e', border: 'none', borderRadius: '12px', padding: '14px', fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: '15px', cursor: 'pointer', transition: 'opacity 0.15s' }}
+                  className="w-full border-none rounded-xl py-3.5 font-bold text-sm cursor-pointer transition-opacity duration-150 text-bg-dark font-outfit"
+                  style={{ background: accentColor }}
                   onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.85'; }}
                   onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '1'; }}
                 >
                   Add to Cart
                 </button>
               ) : (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#1e293b', borderRadius: '12px', padding: '4px', border: `1px solid ${accentColor}44` }}>
-                  <button onClick={() => decreaseQty(product.id)} style={{ width: '44px', height: '44px', borderRadius: '9px', border: 'none', background: 'transparent', color: '#f87171', fontSize: '20px', fontWeight: 700, cursor: 'pointer' }}>−</button>
-                  <div style={{ textAlign: 'center' }}>
-                    <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: '20px', color: '#f1f5f9' }}>{qty}</span>
-                    <p style={{ fontSize: '11px', color: '#475569', margin: 0 }}>in cart</p>
+                <div
+                  className="flex items-center justify-between bg-sl-dark rounded-xl p-1"
+                  style={{ border: `1px solid ${accentColor}44` }}
+                >
+                  <button
+                    onClick={() => decreaseQty(product.id)}
+                    className="w-11 h-11 rounded-lg border-none bg-transparent text-r4 text-xl font-bold cursor-pointer"
+                  >
+                    −
+                  </button>
+                  <div className="text-center">
+                    <span className="text-wh1 text-xl font-extrabold font-outfit">
+                      {qty}
+                    </span>
+                    <p className="text-xs text-sl6 m-0">in cart</p>
                   </div>
-                  <button onClick={() => increaseQty(product.id)} style={{ width: '44px', height: '44px', borderRadius: '9px', border: 'none', background: 'transparent', color: '#34d399', fontSize: '20px', fontWeight: 700, cursor: 'pointer' }}>+</button>
+                  <button
+                    onClick={() => increaseQty(product.id)}
+                    className="w-11 h-11 rounded-lg border-none bg-transparent text-gn4 text-xl font-bold cursor-pointer"
+                  >
+                    +
+                  </button>
                 </div>
               )}
 
-              <Link to='/cart' style={{ display: 'block', textAlign: 'center', color: '#60a5fa', fontSize: '13px', textDecoration: 'none', marginTop: '12px' }}>
+              <Link to='/cart' className="block text-center text-b4 text-sm no-underline mt-3">
                 View Cart →
               </Link>
             </div>

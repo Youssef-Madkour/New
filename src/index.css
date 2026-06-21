@@ -2,6 +2,8 @@
 @import 'tailwindcss';
 
 @theme {
+--font-outfit: 'Outfit', sans-serif;
+--font-dm: 'DM Sans', sans-serif;
 --color-gy1: #f3f4f6;
 --color-gy3: #d1d5db;
 --color-gy5:#6b7280;
@@ -10,18 +12,33 @@
 --color-gy8: #1f2937;
 --color-r1: #fee2e2;
 --color-r2: #fecaca;
+--color-r4: #f87171;
 --color-r5: #ef4444;
 --color-r6: #dc2626;
 --color-gn1: #dcfce7;
 --color-gn2: #bbf7d0;
+--color-gn4: #34d399;
 --color-gn6:#16a34a;
 --color-b1: #dbeafe;
+--color-b4: #60a5fa;
 --color-b5:#0ea5e9;
 --color-b6: #2563eb;
 --color-b7: #1d4ed8;
 --color-b8: #1e40af;
 --color-b9:#1e3a8a;
 --color-navy: #001529;
+--color-bg-dark: #0a0f1e;
+--color-card: #111827;
+--color-sl-dark: #1e293b;
+--color-sl5: #64748b;
+--color-sl6: #475569;
+--color-wh1: #f1f5f9;
+}
+
+@utility flex-col-mobile {
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 @keyframes fadeUp {
