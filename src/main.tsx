@@ -1,6 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { ProductsProvider } from './context/ProductsProvider';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './hooks/Tanstack';
+
 import App from './App';
 import './index.css';
 
@@ -9,8 +11,8 @@ if (!root) throw new Error('Root element not found');
 
 ReactDOM.createRoot(root).render(
   <React.StrictMode>
-    <ProductsProvider>
-      <App />
-    </ProductsProvider>
+    <QueryClientProvider client={queryClient}>
+          <App />
+     </QueryClientProvider>
   </React.StrictMode>
 );
