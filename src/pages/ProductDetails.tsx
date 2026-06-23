@@ -1,7 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { useStore } from '../Zustand/store';
 import { useProductQuery } from '../hooks/Tanstack';
-import type { Product } from '../Zustand/slices/cartSlice';
 
 const CATEGORY_GLOW: Record<string, string> = {
   "electronics":      "#60a5fa",
@@ -52,7 +51,7 @@ const ProductDetails = () => {
           ← Back to Shop
         </Link>
 
-        <div className="bg-card rounded-2xl overflow-hidden grid grid-cols-2 flex-col-mobile [animation:fadeUp_0.4s_ease_both]">
+        <div className="bg-card rounded-2xl overflow-hidden grid grid-cols-2 flex-col-mobile animation-[fadeUp_0.4s_ease_both]">
 
           {/* Image */}
           <div className="bg-sl-dark flex items-center justify-center p-12 relative min-h-80">

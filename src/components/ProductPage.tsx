@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../Zustand/store';
-import type { Product } from '../Zustand/slices/cartSlice';
 import { useProductsQuery } from '../hooks/Tanstack';
 
 const PAGE_SIZE = 12;
@@ -40,7 +39,7 @@ const Pro = () => {
             </h1>
             <span className="text-sl6 text-sm pb-1">{products.length} items</span>
           </div>
-          <div className="h-px bg-gradient-to-r from-b4/30 to-transparent mt-3" />
+          <div className="h-px bg-linear-to-r from-b4/30 to-transparent mt-3" />
         </div>
 
         {error && (
