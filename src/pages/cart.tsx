@@ -46,7 +46,7 @@ const Cart = () => {
           <Link to="/product" className="text-b4 text-sm no-underline hover:underline">
             ← Back to Shop
           </Link>
-          <div className="h-px bg-gradient-to-r from-b4/30 to-transparent mt-4" />
+          <div className="h-px bg-linear-to-r from-b4/30 to-transparent mt-4" />
         </div>
 
         {cart.products.length === 0 ? (
@@ -84,7 +84,7 @@ const Cart = () => {
 
                     {/* Title + price */}
                     {product && (
-                      <div className="flex-1 min-w-[120px]">
+                      <div className="flex-1 min-w-30">
                         <p className="text-[13px] font-semibold text-gy1 leading-snug line-clamp-2">
                           {product.title}
                         </p>
@@ -114,7 +114,7 @@ const Cart = () => {
                     </div>
 
                     {/* Line total */}
-                    <span className="font-outfit font-bold text-base text-b4 min-w-[70px] text-right">
+                    <span className="font-outfit font-bold text-base text-b4 min-w-17.5 text-right">
                       ${product ? (product.price * item.quantity).toFixed(2) : '--'}
                     </span>
 

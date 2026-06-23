@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 function HomePage() {
   return (
     <div className='min-h-[80vh] flex flex-col'>
-      <div className='flex-1 flex flex-col items-center justify-center text-center px-6 py-20 bg-gradient-to-br from-navy via-b9 to-b8'>
+      <div className='flex-1 flex flex-col items-center justify-center text-center px-6 py-20 bg-linear-to-br from-navy via-b9 to-b8'>
         <span className='text-5xl mb-6'>🛍️</span>
         <h1 className='text-5xl font-extrabold text-white mb-4 leading-tight'>
           Shop Everything.<br />
