@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import api from '../hooks/api';
 import { useStore } from '../Zustand/store';
+import { useProductQuery } from '../hooks/Tanstack';
 import type { Product } from '../Zustand/slices/cartSlice';
 
 const CATEGORY_GLOW: Record<string, string> = {
@@ -12,11 +11,11 @@ const CATEGORY_GLOW: Record<string, string> = {
 };
 const glow = (cat: string) => CATEGORY_GLOW[cat] ?? "#a78bfa";
 
-interface DetailState {
-  id: string | null;
-  product: Product | null;
-  error: boolean;
-}
+// interface DetailState {
+//   id: string | null;
+//   product: Product | null;
+//   error: boolean;
+// }
 
 const ProductDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -24,29 +23,12 @@ const ProductDetails = () => {
   const increaseQty  = useStore((state) => state.increaseQty);
   const decreaseQty  = useStore((state) => state.decreaseQty);
   const cartProducts = useStore((state) => state.products);
-  const [data, setData] = useState<DetailState>({ id: null, product: null, error: false });
 
   const qty = id ? cartProducts.find((p) => p.productId === parseInt(id))?.quantity ?? 0 : 0;
 
-  useEffect(() => {
-    if (!id) return;
-    let cancelled = false;
-    api
-      .get<Product>(`/products/${id}`)
-      .then((res) => {
-        if (!cancelled) setData({ id, product: res.data, error: false });
-      })
-      .catch((err: Error) => {
-        if (!cancelled) {
-          console.error('Failed to load product', err);
-          setData({ id, product: null, error: true });
-        }
-      });
-    return () => { cancelled = true; };
-  }, [id]);
 
-  const loading = data.id !== id;
-  const product = data.product;
+  const { isPending, isError, data: product } = useProductQuery(id);
+  const loading = isPending;
 
   if (loading) {
     return (
@@ -56,7 +38,7 @@ const ProductDetails = () => {
     );
   }
 
-  if (data.error || !product) {
+  if (isError || !product) {
     return (
       <div className="bg-bg-dark min-h-screen flex flex-col items-center justify-center font-dm">
         <p className="text-r4 text-lg font-semibold mb-3">Product not found</p>

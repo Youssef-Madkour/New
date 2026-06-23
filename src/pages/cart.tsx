@@ -1,131 +1,127 @@
 import { Link } from 'react-router-dom';
 import { useStore } from '../Zustand/store';
-import { useProducts } from '../context/ProductsContext';
-import type { Product } from '../Zustand/slices/cartSlice';
-import type { CartItem } from '../Zustand/slices/cartSlice';
+import { useProductsQuery } from '../hooks/Tanstack';
 
-const CATEGORY_GLOW: Record<string, string> = {
-  "electronics":      "#60a5fa",
-  "jewelery":         "#f472b6",
-  "men's clothing":   "#34d399",
-  "women's clothing": "#fb923c",
+const THEME: Record<string, { border: string; qty: string }> = {
+  "electronics":      { border: "border-l-cat-electronics", qty: "border-cat-electronics/30" },
+  "jewelery":         { border: "border-l-cat-jewelery",    qty: "border-cat-jewelery/30" },
+  "men's clothing":   { border: "border-l-cat-mens",        qty: "border-cat-mens/30" },
+  "women's clothing": { border: "border-l-cat-womens",      qty: "border-cat-womens/30" },
 };
-const glow = (cat: string) => CATEGORY_GLOW[cat] ?? "#a78bfa";
+const fallback = { border: "border-l-cat-default", qty: "border-cat-default/30" };
 
-interface CartRow {
-  item: CartItem;
-  product: Product | null;
-}
 
 const Cart = () => {
   const cart = useStore((state) => state);
-  const increaseQty = useStore((state) => state.increaseQty);
-  const decreaseQty = useStore((state) => state.decreaseQty);
+  const increaseQty    = useStore((state) => state.increaseQty);
+  const decreaseQty    = useStore((state) => state.decreaseQty);
   const removeFromCart = useStore((state) => state.removeFromCart);
-  const { getProductById, loading } = useProducts();
+  const { data: products = [], isPending: loading } = useProductsQuery();
 
-  const items: CartRow[] = cart.products.map((item) => ({
+  const items = cart.products.map((item) => ({
     item,
-    product: getProductById(item.productId),
+    product:  products.find(p => p.id === item.productId) ?? null  ,
   }));
 
   const totalItems: number = cart.getTotalItems();
-  const totalPrice: number = cart.getTotalPrice(getProductById);
+  const totalPrice = items.reduce((sum, { item, product }) => { return product ? sum + product.price * item.quantity : sum;}, 0);
 
   if (loading && cart.products.length > 0 && items.every(({ product }) => !product)) {
     return (
-      <div style={{ background: '#0a0f1e', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ width: '40px', height: '40px', border: '3px solid #60a5fa', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+      <div className="min-h-screen bg-bg-dark flex items-center justify-center">
+        <div className="w-10 h-10 border-[3px] border-b4 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div style={{ background: '#0a0f1e', minHeight: '100vh', fontFamily: "'DM Sans', sans-serif" }}>
-      <div style={{ maxWidth: '900px', margin: '0 auto', padding: '48px 24px' }}>
+    <div className="min-h-screen bg-bg-dark font-dm">
+      <div className="max-w-4xl mx-auto px-6 py-12">
 
         {/* Header */}
-        <div style={{ marginBottom: '40px' }}>
-          <h1 style={{ fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(2rem, 5vw, 3rem)', fontWeight: 800, color: '#f1f5f9', lineHeight: 1, letterSpacing: '-0.02em', marginBottom: '8px' }}>
+        <div className="mb-10">
+          <h1 className="font-outfit font-extrabold text-4xl md:text-5xl text-wh1 leading-none tracking-tight mb-2">
             🛒 Shopping Cart
           </h1>
-          <Link to='/product' style={{ color: '#60a5fa', fontSize: '13px', textDecoration: 'none' }}>
+          <Link to="/product" className="text-b4 text-sm no-underline hover:underline">
             ← Back to Shop
           </Link>
-          <div style={{ height: '1px', background: 'linear-gradient(90deg, #60a5fa44, transparent)', marginTop: '16px' }} />
+          <div className="h-px bg-gradient-to-r from-b4/30 to-transparent mt-4" />
         </div>
 
         {cart.products.length === 0 ? (
-          <div style={{ background: '#111827', borderRadius: '20px', padding: '80px 24px', textAlign: 'center' }}>
-            <p style={{ color: '#475569', fontSize: '16px', marginBottom: '20px' }}>Your cart is empty</p>
-            <Link to='/product' style={{ background: '#60a5fa', color: '#0a0f1e', padding: '12px 32px', borderRadius: '10px', textDecoration: 'none', fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: '14px' }}>
+          <div className="bg-card rounded-2xl p-20 text-center">
+            <p className="text-sl6 text-base mb-5">Your cart is empty</p>
+            <Link
+              to="/product"
+              className="bg-b4 text-bg-dark font-outfit font-bold text-sm px-8 py-3 rounded-xl no-underline hover:bg-b5 transition-colors"
+            >
               Start Shopping
             </Link>
           </div>
         ) : (
-          <div style={{ background: '#111827', borderRadius: '20px', padding: '20px' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div className="bg-card rounded-2xl p-5">
+            <div className="flex flex-col gap-3">
               {items.map(({ item, product }, index) => {
-                const accentColor = product ? glow(product.category) : '#a78bfa';
+                const theme = product ? (THEME[product.category] ?? fallback) : fallback;
                 return (
                   <div
                     key={item.productId}
-                    style={{
-                      background: '#1e293b',
-                      borderRadius: '14px',
-                      padding: '14px 16px',
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      alignItems: 'center',
-                      gap: '16px',
-                      animation: 'fadeUp 0.4s ease both',
-                      animationDelay: `${index * 0.05}s`,
-                      borderLeft: `3px solid ${accentColor}`,
-                    }}
+                    className={`bg-sl-dark rounded-xl px-4 py-3.5 flex flex-wrap items-center gap-4 border-l-4 ${theme.border}`}
+                    style={{ animationDelay: `${index * 0.05}s` }}
                   >
                     {/* # */}
-                    <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: '#475569', fontSize: '13px' }}>
+                    <span className="font-outfit font-bold text-sl6 text-sm">
                       #{index + 1}
                     </span>
 
                     {/* Image */}
                     {product && (
-                      <div style={{ width: '72px', height: '72px', background: '#0f172a', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px', position: 'relative', overflow: 'hidden' }}>
-                        <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(circle, ${accentColor}15, transparent 70%)` }} />
-                        <img src={product.image} alt='' style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', position: 'relative' }} />
+                      <div className="w-16 h-16 bg-navy rounded-xl flex items-center justify-center p-2 shrink-0">
+                        <img src={product.image} alt="" className="max-w-full max-h-full object-contain" />
                       </div>
                     )}
 
                     {/* Title + price */}
                     {product && (
-                      <div style={{ textAlign: 'left', flex: 1, minWidth: '120px' }}>
-                        <p style={{ fontSize: '13px', fontWeight: 600, color: '#e2e8f0', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                      <div className="flex-1 min-w-[120px]">
+                        <p className="text-[13px] font-semibold text-gy1 leading-snug line-clamp-2">
                           {product.title}
                         </p>
-                        <p style={{ color: '#34d399', fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: '15px', marginTop: '4px' }}>
+                        <p className="font-outfit font-bold text-gn4 text-sm mt-1">
                           ${product.price}
                         </p>
                       </div>
                     )}
 
                     {/* Qty controls */}
-                    <div style={{ display: 'flex', alignItems: 'center', background: '#0f172a', borderRadius: '10px', padding: '3px', border: `1px solid ${accentColor}33` }}>
-                      <button onClick={() => decreaseQty(item.productId)} style={{ width: '30px', height: '30px', borderRadius: '7px', border: 'none', background: 'transparent', color: '#f87171', fontSize: '16px', fontWeight: 700, cursor: 'pointer' }}>−</button>
-                      <span style={{ width: '40px', textAlign: 'center', fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: '13px', color: '#f1f5f9' }}>Qty: {item.quantity}</span>
-                      <button onClick={() => increaseQty(item.productId)} style={{ width: '30px', height: '30px', borderRadius: '7px', border: 'none', background: 'transparent', color: '#34d399', fontSize: '16px', fontWeight: 700, cursor: 'pointer' }}>+</button>
+                    <div className={`flex items-center bg-navy rounded-xl p-0.5 border ${theme.qty}`}>
+                      <button
+                        onClick={() => decreaseQty(item.productId)}
+                        className="w-8 h-8 rounded-lg text-r4 text-base font-bold cursor-pointer hover:bg-sl-dark transition-colors flex items-center justify-center"
+                      >
+                        −
+                      </button>
+                      <span className="w-12 text-center font-outfit font-bold text-[13px] text-wh1">
+                        Qty: {item.quantity}
+                      </span>
+                      <button
+                        onClick={() => increaseQty(item.productId)}
+                        className="w-8 h-8 rounded-lg text-gn4 text-base font-bold cursor-pointer hover:bg-sl-dark transition-colors flex items-center justify-center"
+                      >
+                        +
+                      </button>
                     </div>
 
                     {/* Line total */}
-                    <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: '16px', color: '#60a5fa', minWidth: '70px', textAlign: 'right' }}>
+                    <span className="font-outfit font-bold text-base text-b4 min-w-[70px] text-right">
                       ${product ? (product.price * item.quantity).toFixed(2) : '--'}
                     </span>
 
                     {/* Remove */}
                     <button
                       onClick={() => removeFromCart(item.productId)}
-                      style={{ fontSize: '12px', color: '#475569', background: 'none', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#f87171'; }}
-                      onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#475569'; }}
+                      className="text-xs text-sl6 bg-transparent border-none cursor-pointer underline hover:text-r4 transition-colors"
                     >
                       Remove
                     </button>
@@ -135,11 +131,11 @@ const Cart = () => {
             </div>
 
             {/* Summary */}
-            <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <p style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: '16px', color: '#cbd5e1' }}>
+            <div className="mt-4 pt-4 border-t border-white/5 flex justify-between items-center">
+              <p className="font-outfit font-bold text-base text-gy3">
                 Total Items: {totalItems}
               </p>
-              <p style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: '22px', color: '#34d399', letterSpacing: '-0.02em' }}>
+              <p className="font-outfit font-extrabold text-2xl text-gn4 tracking-tight">
                 Subtotal: ${totalPrice.toFixed(2)}
               </p>
             </div>
