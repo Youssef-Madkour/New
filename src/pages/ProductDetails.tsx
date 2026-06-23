@@ -11,11 +11,6 @@ const CATEGORY_GLOW: Record<string, string> = {
 };
 const glow = (cat: string) => CATEGORY_GLOW[cat] ?? "#a78bfa";
 
-// interface DetailState {
-//   id: string | null;
-//   product: Product | null;
-//   error: boolean;
-// }
 
 const ProductDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -27,8 +22,8 @@ const ProductDetails = () => {
   const qty = id ? cartProducts.find((p) => p.productId === parseInt(id))?.quantity ?? 0 : 0;
 
 
-  const { isPending, isError, data: product } = useProductQuery(id);
-  const loading = isPending;
+  const {  data: product ,isPending: loading, isError, } = useProductQuery(id);
+  
 
   if (loading) {
     return (

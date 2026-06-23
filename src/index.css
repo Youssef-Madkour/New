@@ -33,6 +33,11 @@
 --color-sl5: #64748b;
 --color-sl6: #475569;
 --color-wh1: #f1f5f9;
+--color-cat-electronics: #60a5fa;
+--color-cat-jewelery: #f472b6;
+--color-cat-mens: #34d399;
+--color-cat-womens: #fb923c;
+--color-cat-default: #a78bfa;
 }
 
 @utility flex-col-mobile {
