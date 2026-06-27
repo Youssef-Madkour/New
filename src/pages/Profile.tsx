@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../Zustand/store';
+import { useUpdateUser, useDeleteUser } from '../hooks/Tanstack';
 
 const Profile = () => {
   const user = useStore((state) => state.user);
-  const updateUser = useStore((state) => state.updateUser);
-  const deleteUser = useStore((state) => state.deleteUser);
   const logout = useStore((state) => state.logout);
   const navigate = useNavigate();
+
+  const { mutateAsync: updateUserApi } = useUpdateUser();
+  const { mutateAsync: deleteUserApi } = useDeleteUser();
 
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
@@ -27,13 +29,14 @@ const Profile = () => {
       return;
     }
 
-    const err = await updateUser(name, email);
-    if (err) {
-      setUpdateError(err);
-      return;
+    try {
+      const uid = Number(user?.id);
+      if (uid) await updateUserApi({ id: uid, updatedData: { username: name, email } });
+      useStore.setState({ user: { ...user!, name, email } });
+      setUpdateSuccess(true);
+    } catch {
+      setUpdateError('Update failed. Please try again.');
     }
-
-    setUpdateSuccess(true);
   };
 
   const handleLogout = () => {
@@ -43,12 +46,14 @@ const Profile = () => {
 
   const handleDelete = async () => {
     setDeleteError('');
-    const err = await deleteUser();
-    if (err) {
-      setDeleteError(err);
-      return;
+    try {
+      const uid = Number(user?.id);
+      if (uid) await deleteUserApi(uid);
+      logout();
+      navigate('/login');
+    } catch {
+      setDeleteError('Delete failed. Please try again.');
     }
-    navigate('/login');
   };
 
   const inputStyle = {

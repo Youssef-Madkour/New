@@ -1,22 +1,20 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../Zustand/store';
-import { useProducts } from '../context/ProductsContext';
-import type { Product } from '../Zustand/slices/cartSlice';
+import { useProductsQuery } from '../hooks/Tanstack';
 
 const PAGE_SIZE = 12;
 
-const CATEGORY_GLOW: Record<string, string> = {
-  "electronics":      "#60a5fa",
-  "jewelery":         "#f472b6",
-  "men's clothing":   "#34d399",
-  "women's clothing": "#fb923c",
+const THEME: Record<string, { badge: string; btn: string; qty: string }> = {
+  "electronics":      { badge: "bg-cat-electronics/10 border-cat-electronics/30 text-cat-electronics", btn: "bg-cat-electronics hover:bg-cat-electronics/80", qty: "border-cat-electronics/30" },
+  "jewelery":         { badge: "bg-cat-jewelery/10 border-cat-jewelery/30 text-cat-jewelery",          btn: "bg-cat-jewelery hover:bg-cat-jewelery/80",       qty: "border-cat-jewelery/30" },
+  "men's clothing":   { badge: "bg-cat-mens/10 border-cat-mens/30 text-cat-mens",                      btn: "bg-cat-mens hover:bg-cat-mens/80",               qty: "border-cat-mens/30" },
+  "women's clothing": { badge: "bg-cat-womens/10 border-cat-womens/30 text-cat-womens",                btn: "bg-cat-womens hover:bg-cat-womens/80",           qty: "border-cat-womens/30" },
 };
-
-const glow = (cat: string) => CATEGORY_GLOW[cat] ?? "#a78bfa";
+const fallback = { badge: "bg-cat-default/10 border-cat-default/30 text-cat-default", btn: "bg-cat-default hover:bg-cat-default/80", qty: "border-cat-default/30" };
 
 const Pro = () => {
-  const { products, loading, error } = useProducts();
+  const { data: products = [],isPending: loading,isError: error } = useProductsQuery();
   const addToCart    = useStore((s) => s.addToCart);
   const increaseQty  = useStore((s) => s.increaseQty);
   const decreaseQty  = useStore((s) => s.decreaseQty);
@@ -27,197 +25,98 @@ const Pro = () => {
     cartProducts.find((p) => p.productId === id)?.quantity ?? 0;
 
   return (
-    <div style={{ background: '#0a0f1e', minHeight: '100vh', fontFamily: "'DM Sans', sans-serif" }}>
-      <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '48px 24px' }}>
+    <div className="min-h-screen bg-bg-dark font-dm">
+      <div className="max-w-7xl mx-auto px-6 py-12">
 
         {/* Header */}
-        <div style={{ marginBottom: '48px' }}>
-          <p style={{
-            fontFamily: "'Outfit', sans-serif",
-            fontSize: '11px',
-            letterSpacing: '0.25em',
-            color: '#60a5fa',
-            textTransform: 'uppercase',
-            marginBottom: '10px',
-          }}>
+        <div className="mb-12">
+          <p className="font-outfit text-[11px] tracking-[0.25em] text-b4 uppercase mb-2">
             Our Collection
           </p>
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-            <h1 style={{
-              fontFamily: "'Outfit', sans-serif",
-              fontSize: 'clamp(2rem, 5vw, 3.5rem)',
-              fontWeight: 800,
-              color: '#f1f5f9',
-              lineHeight: 1,
-              letterSpacing: '-0.02em',
-            }}>
+          <div className="flex items-end justify-between">
+            <h1 className="font-outfit font-extrabold text-4xl md:text-5xl text-wh1 leading-none tracking-tight">
               All Products
             </h1>
-            <span style={{ color: '#475569', fontSize: '14px', paddingBottom: '6px' }}>
-              {products.length} items
-            </span>
+            <span className="text-sl6 text-sm pb-1">{products.length} items</span>
           </div>
-          <div style={{ height: '1px', background: 'linear-gradient(90deg, #60a5fa44, transparent)', marginTop: '10px' }} />
+          <div className="h-px bg-linear-to-r from-b4/30 to-transparent mt-3" />
         </div>
 
         {error && (
-          <div style={{ background: '#1e0a0a', border: '1px solid #dc2626', color: '#fca5a5', padding: '12px 16px', borderRadius: '8px', marginBottom: '24px', fontSize: '14px' }}>
+          <div className="bg-r6/10 border border-r6 text-r4 px-4 py-3 rounded-lg mb-6 text-sm">
             {error}
           </div>
         )}
 
         {loading && products.length === 0 && (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '100px 0' }}>
-            <div style={{ width: '40px', height: '40px', border: '3px solid #60a5fa', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+          <div className="flex justify-center py-24">
+            <div className="w-10 h-10 border-[3px] border-b4 border-t-transparent rounded-full animate-spin" />
           </div>
         )}
 
         {/* Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '20px' }}>
-          {products.slice(0, visibleCount).map((product: Product, i: number) => {
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
+          {products.slice(0, visibleCount).map( (product, i) => {
             const qty = getQty(product.id);
-            const accentColor = glow(product.category);
+            const theme = THEME[product.category] ?? fallback;
 
             return (
               <div
                 key={product.id}
-                style={{
-                  background: '#111827',
-                  border: '1px solid transparent',
-                  borderRadius: '16px',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  animation: `fadeUp 0.5s ease both`,
-                  animationDelay: `${Math.min(i, 11) * 0.05}s`,
-                  transition: 'transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease',
-                  cursor: 'pointer',
-                }}
-                onMouseEnter={(e) => {
-                  const el = e.currentTarget;
-                  el.style.transform = 'translateY(-6px)';
-                  el.style.boxShadow = `0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px ${accentColor}55`;
-                  el.style.borderColor = `${accentColor}55`;
-                }}
-                onMouseLeave={(e) => {
-                  const el = e.currentTarget;
-                  el.style.transform = 'translateY(0)';
-                  el.style.boxShadow = 'none';
-                  el.style.borderColor = 'rgba(255,255,255,0.07)';
-                }}
+                className="bg-card border border-white/5 rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1.5 hover:border-white/15 hover:shadow-2xl hover:shadow-black/50"
+                style={{ animationDelay: `${Math.min(i, 11) * 0.05}s` }}
               >
-                {/* Image area */}
-                <Link to={`/product/${product.id}`} style={{ display: 'block', textDecoration: 'none' }}>
-                  <div style={{
-                    background: '#1e293b',
-                    height: '200px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '24px',
-                    position: 'relative',
-                    overflow: 'hidden',
-                  }}>
-                    <div style={{
-                      position: 'absolute', inset: 0,
-                      background: `radial-gradient(circle at 50% 50%, ${accentColor}10 0%, transparent 70%)`,
-                    }} />
+                {/* Image */}
+                <Link to={`/product/${product.id}`} className="block">
+                  <div className="bg-sl-dark h-48 flex items-center justify-center p-6 relative overflow-hidden">
                     <img
                       src={product.image}
                       alt={product.title}
-                      style={{ maxHeight: '140px', maxWidth: '100%', objectFit: 'contain', position: 'relative', zIndex: 1, transition: 'transform 0.4s ease' }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1.08)'; }}
-                      onMouseLeave={(e) => { (e.currentTarget as HTMLImageElement).style.transform = 'scale(1)'; }}
+                      className="max-h-36 max-w-full object-contain relative z-10 transition-transform duration-300 hover:scale-110"
                     />
-                    <span style={{
-                      position: 'absolute', top: '12px', left: '12px',
-                      background: `${accentColor}22`,
-                      border: `1px solid ${accentColor}55`,
-                      color: accentColor,
-                      fontSize: '10px',
-                      fontFamily: "'Outfit', sans-serif",
-                      fontWeight: 600,
-                      letterSpacing: '0.1em',
-                      textTransform: 'capitalize',
-                      padding: '3px 10px',
-                      borderRadius: '999px',
-                    }}>
+                    <span className={`absolute top-3 left-3 text-[10px] font-semibold capitalize px-2.5 py-1 rounded-full border font-outfit tracking-wider ${theme.badge}`}>
                       {product.category}
                     </span>
                   </div>
                 </Link>
 
                 {/* Info */}
-                <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                  <Link to={`/product/${product.id}`} style={{ textDecoration: 'none' }}>
-                    <p style={{
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      color: '#cbd5e1',
-                      lineHeight: '1.4',
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                    }}>
+                <div className="p-4 flex flex-col flex-1">
+                  <Link to={`/product/${product.id}`} className="no-underline">
+                    <p className="text-[13px] font-medium text-gy3 leading-snug line-clamp-2">
                       {product.title}
                     </p>
                   </Link>
 
-                  <div style={{ marginTop: 'auto', paddingTop: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                    <span style={{
-                      fontFamily: "'Outfit', sans-serif",
-                      fontWeight: 700,
-                      fontSize: '20px',
-                      color: '#34d399',
-                      letterSpacing: '-0.02em',
-                    }}>
+                  <div className="mt-auto pt-4 flex items-center justify-between gap-2">
+                    <span className="font-outfit font-bold text-xl text-gn4 tracking-tight">
                       ${product.price}
                     </span>
 
                     {qty === 0 ? (
                       <button
                         onClick={() => addToCart(product.id)}
-                        style={{
-                          background: accentColor,
-                          color: '#0a0f1e',
-                          border: 'none',
-                          borderRadius: '8px',
-                          padding: '8px 14px',
-                          fontSize: '12px',
-                          fontFamily: "'Outfit', sans-serif",
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          letterSpacing: '0.05em',
-                          transition: 'opacity 0.15s, transform 0.1s',
-                          whiteSpace: 'nowrap',
-                        }}
-                        onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.85'; }}
-                        onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '1'; }}
-                        onMouseDown={(e) => { (e.currentTarget as HTMLButtonElement).style.transform = 'scale(0.96)'; }}
-                        onMouseUp={(e) => { (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1)'; }}
+                        className={`text-bg-dark text-xs font-bold font-outfit px-4 py-2 rounded-lg cursor-pointer transition-colors whitespace-nowrap active:scale-95 ${theme.btn}`}
                       >
                         + Add
                       </button>
                     ) : (
-                      <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '2px',
-                        background: '#1e293b',
-                        borderRadius: '8px',
-                        padding: '2px',
-                        border: `1px solid ${accentColor}44`,
-                      }}>
+                      <div className={`flex items-center gap-0.5 bg-sl-dark rounded-lg p-0.5 border ${theme.qty}`}>
                         <button
                           onClick={() => decreaseQty(product.id)}
-                          style={{ width: '28px', height: '28px', borderRadius: '6px', border: 'none', background: 'transparent', color: '#f87171', fontSize: '16px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                        >−</button>
-                        <span style={{ width: '24px', textAlign: 'center', fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: '14px', color: '#f1f5f9' }}>{qty}</span>
+                          className="w-7 h-7 rounded-md text-r4 text-base font-bold cursor-pointer hover:bg-gy8 transition-colors flex items-center justify-center"
+                        >
+                          −
+                        </button>
+                        <span className="w-6 text-center font-outfit font-bold text-sm text-wh1">
+                          {qty}
+                        </span>
                         <button
                           onClick={() => increaseQty(product.id)}
-                          style={{ width: '28px', height: '28px', borderRadius: '6px', border: 'none', background: 'transparent', color: '#34d399', fontSize: '16px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                        >+</button>
+                          className="w-7 h-7 rounded-md text-gn4 text-base font-bold cursor-pointer hover:bg-gy8 transition-colors flex items-center justify-center"
+                        >
+                          +
+                        </button>
                       </div>
                     )}
                   </div>
@@ -229,35 +128,12 @@ const Pro = () => {
 
         {/* Load more */}
         {visibleCount < products.length && (
-          <div style={{ textAlign: 'center', marginTop: '52px' }}>
+          <div className="text-center mt-14">
             <button
               onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-              style={{
-                background: 'transparent',
-                border: '1px solid rgba(255,255,255,0.15)',
-                color: '#94a3b8',
-                padding: '14px 40px',
-                borderRadius: '12px',
-                fontSize: '14px',
-                fontFamily: "'Outfit', sans-serif",
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'border-color 0.2s, color 0.2s, background 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                const b = e.currentTarget as HTMLButtonElement;
-                b.style.borderColor = '#60a5fa';
-                b.style.color = '#60a5fa';
-                b.style.background = 'rgba(96,165,250,0.05)';
-              }}
-              onMouseLeave={(e) => {
-                const b = e.currentTarget as HTMLButtonElement;
-                b.style.borderColor = 'rgba(255,255,255,0.15)';
-                b.style.color = '#94a3b8';
-                b.style.background = 'transparent';
-              }}
+              className="bg-transparent border border-white/15 text-sl5 px-10 py-3.5 rounded-xl text-sm font-semibold font-outfit cursor-pointer transition-all hover:border-b4 hover:text-b4 hover:bg-b4/5"
             >
-              Load more  ·  {products.length - visibleCount} remaining
+              Load more · {products.length - visibleCount} remaining
             </button>
           </div>
         )}
