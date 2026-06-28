@@ -10,6 +10,7 @@ interface FakeStoreCart {
   id: number;
   userId: number;
   date: string;
+  product:FakeStoreCartProduct[];
  }
 
 interface Product{
@@ -39,7 +40,7 @@ export function useProductsQuery()
 }
          // getuser
 export function useUser(id: number| undefined) {
-  return useQuery<FakeStoreCart>({
+return useQuery<FakeStoreCart>({
 queryKey:['users',id] ,
 queryFn : () =>fetch(`https://fakestoreapi.com/users/${id}`).then(res => res.json()),
  enabled: id !== undefined,
@@ -133,9 +134,9 @@ export function useUpdateCart() {
         if (!res.ok) throw new Error('Failed to update user');
         return res.json();
       }),
-    onSuccess: (data, { id }) =>
+    onSuccess: (data) =>
       {  console.log("Response from server:", data);
-         queryClient.invalidateQueries({ queryKey: ['carts', id] });
+         queryClient.invalidateQueries({ queryKey: ['carts'] });
         },
   });
 }
@@ -147,9 +148,9 @@ export function useDeleteCart() {
   
         {  method: 'DELETE' }).then(res => res.json()),
       
-        onSuccess: (data,id ) => {
+        onSuccess: (data ) => {
       console.log("Response from server:", data);
-       queryClient.invalidateQueries({ queryKey: ['carts', id] });
+       queryClient.invalidateQueries({ queryKey: ['carts'] });
     },
   });
 }
